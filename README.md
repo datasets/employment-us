@@ -4,6 +4,8 @@ US Employment and Unemployment rates since 1940. Official title: *Employment
 status of the civilian noninstitutional population, 1940 to date* from USA
 Bureau of Labor Statistics.
 
+This is a frozen snapshot (annual averages to 2025, taken 2026-03-03) and is no longer updated automatically: the BLS website now refuses automated downloads.
+
 ## Data
 
 Numbers are in thousands.
