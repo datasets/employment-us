@@ -1,6 +1,7 @@
 {
   "name": "employment-us",
-  "title": "US Employment and Unemployment rates since 1940",
+  "title": "US employment and unemployment since 1941",
+  "description": "US unemployment peaked near 10% in the early 1980s and again in 2010, after falling to about 1% during the Second World War; in 2025 it averaged 4.3%. The data gives yearly figures since 1941 for the US population, labour force, employment and unemployment, from the Bureau of Labor Statistics.",
   "sources": [
     {
       "title": "country-us gov employment economics statistics",
@@ -117,34 +118,97 @@
   ],
   "views": [
     {
-      "name": "graph",
-      "resources": [
-        "aat1"
-      ],
-      "title": "US unemployment rates since 1940",
-      "specType": "simple",
+      "name": "unemployment-rate",
+      "title": "US unemployment has twice neared 10% since the war, in 1982 and 2010",
+      "resourceName": "aat1",
+      "specType": "plot",
       "spec": {
-        "type": "line",
-        "group": "year",
-        "series": [
-          "unemployed_percent"
-        ]
-      }
-    },
-    {
-      "name": "graph",
-      "resources": [
-        "aat1"
-      ],
-      "title": "US population, total employment and unemployment since 1940",
-      "specType": "simple",
-      "spec": {
-        "type": "line",
-        "group": "year",
-        "series": [
-          "population",
-          "employed_total",
-          "unemployed"
+        "height": 380,
+        "marginLeft": 48,
+        "x": {
+          "tickFormat": "d",
+          "label": null
+        },
+        "y": {
+          "grid": true,
+          "label": "Unemployment rate (%)",
+          "domain": [
+            0,
+            11
+          ]
+        },
+        "marks": [
+          {
+            "type": "line",
+            "x": "year",
+            "y": "unemployed_percent",
+            "stroke": "#111827",
+            "tip": true
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "year": 1944,
+                "v": 1.2,
+                "label": "1.2% in 1944"
+              }
+            ],
+            "x": "year",
+            "y": "v",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "start",
+            "dy": 14
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "year": 1982,
+                "v": 9.7,
+                "label": "9.7% in 1982"
+              }
+            ],
+            "x": "year",
+            "y": "v",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "middle",
+            "dy": -10
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "year": 2010,
+                "v": 9.6,
+                "label": "9.6% in 2010"
+              }
+            ],
+            "x": "year",
+            "y": "v",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "middle",
+            "dy": -10
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "year": 2025,
+                "v": 4.3,
+                "label": "4.3% in 2025"
+              }
+            ],
+            "x": "year",
+            "y": "v",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "end",
+            "dy": -12
+          }
         ]
       }
     }
