@@ -6,6 +6,10 @@
     {
       "title": "country-us gov employment economics statistics",
       "path": "https://www.bls.gov/cps/cpsaat01.htm"
+    },
+    {
+      "title": "US Bureau of Labor Statistics, public data API v1 (CPS series LNU00000000, LNU01000000, LNU02000000, LNU02034560, LNU03000000, LNU05000000), for years after 2025",
+      "path": "https://api.bls.gov/publicAPI/v1/timeseries/data/"
     }
   ],
   "resources": [
@@ -83,7 +87,8 @@
           {
             "name": "footnotes",
             "title": "Footnotes",
-            "type": "string"
+            "type": "string",
+            "description": "BLS footnote marker for the year (1 = not strictly comparable with earlier years, see BLS notes); for computed years, a note saying so."
           }
         ]
       }
@@ -215,7 +220,9 @@
   ],
   "collection": "economic-data",
   "upkeep": {
-    "mode": "frozen",
-    "snapshot": "2026-03-03"
-  }
+    "mode": "living",
+    "refresh": "yearly, checked monthly",
+    "workflow": ".github/workflows/update.yml"
+  },
+  "status": "monitored"
 }

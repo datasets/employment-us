@@ -1,79 +1,74 @@
-import os
-import requests
-from bs4 import BeautifulSoup
+"""Refresh the annual averages of the US labour force (BLS Current Population Survey, table A-1 of
+"Employment and Earnings": cpsaat01).
 
-class Regular:
-    def __init__(self):
-        self.url = 'https://www.bls.gov/cps/cpsaat01.htm'
-        self.headers = {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
-            'Accept-Language': 'en-US,en;q=0.9',
-            'Accept-Encoding': 'gzip, deflate, br',
-            'Connection': 'keep-alive',
-            'Upgrade-Insecure-Requests': '1',
-            'Sec-Fetch-Dest': 'document',
-            'Sec-Fetch-Mode': 'navigate',
-            'Sec-Fetch-Site': 'none',
-            'Sec-Fetch-User': '?1'
-        }
-        self.data = []
+archive/aat1.csv holds BLS's published table (to 2025, as captured from cpsaat01). Later years are computed
+from the BLS public data API (v1, no key) as BLS computes them: each level is the mean of the year's monthly not-seasonally-adjusted
+estimates, in thousands, and each percentage is worked out from those mean levels. October 2025 has no
+estimate (the household survey was not run during the federal shutdown), so 2025 averages 11 months, as in
+BLS's own table. A year is included once its December estimate is out. Because the API's monthly estimates are
+rounded to thousands, a computed level can differ from BLS's printed annual average by 1 thousand.
 
-    def parse_bls(self):
-        try:
-            response = requests.get(self.url, headers=self.headers, timeout=30)
-            response.raise_for_status()
-            
-            soup = BeautifulSoup(response.text, 'html.parser')
-            table = soup.find('table', {'id':'cps_eeann_year'})
-            
-            if table is None:
-                print("Available table IDs:")
-                for t in soup.find_all('table'):
-                    print(f"- {t.get('id', 'no-id')}")
-                raise ValueError(f"Could not find table with id 'cps_eeann_year' at {self.url}")
-            
-            tbody = table.find('tbody') or table
-            
-            for row in tbody.find_all('tr')[1:]:
-                # skip first row since it's a header
-                cells = row.find_all(['th', 'td'])
-                # check if first row's year is more than 2010
-                if len(cells) > 0 and int(cells[0].text.strip()) > 2010:
-                    # Parse from 0 to -1 because we want all columns including the last one
-                    # Remove commas and clean the numbers
-                    cleaned_cells = [cell.text.strip().replace(',', '') for cell in cells[:]]
-                    self.data.append(cleaned_cells)
-            
-            if not self.data:
-                raise ValueError("No data was extracted from the table")
-            
-            return self.data
-            
-        except requests.exceptions.RequestException as e:
-            print(f"Error fetching data: {e}")
-            print(f"Response status code: {getattr(e.response, 'status_code', 'N/A')}")
-            print(f"Response headers: {getattr(e.response, 'headers', {})}")
-            raise
+Run: python3 scripts/process.py   (standard library only)
+"""
+import csv
+import datetime
+import json
+import urllib.request
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
 
-    def merge_data(self):
-        # Read aat1.csv as a list of lists
-        with open(os.path.join('archive', 'aat1.csv'), 'r') as f:
-            aat1_data = [line.strip().split(',') for line in f.readlines()]
-        
-        header = aat1_data[0]
-        aat1_data = aat1_data[1:]
-
-        # Merge aat1_data and self.data
-        merged_data = [header] + aat1_data + self.data
-        
-        # Write the data into the data folder
-        with open(os.path.join('data', 'aat1.csv'), 'w') as f:
-            for row in merged_data:
-                f.write(','.join(row) + '\n')
+ROOT = Path(__file__).resolve().parent.parent
+API = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+UA = "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)"
+SERIES = {"population": "LNU00000000", "labor_force": "LNU01000000", "employed_total": "LNU02000000",
+          "agriculture": "LNU02034560", "unemployed": "LNU03000000", "not_in_labor": "LNU05000000"}
 
 
-if __name__ == '__main__':
-    regular = Regular()
-    regular.parse_bls()
-    regular.merge_data()
+def fetch(start, end):
+    body = json.dumps({"seriesid": list(SERIES.values()), "startyear": str(start), "endyear": str(end)}).encode()
+    req = urllib.request.Request(API, data=body, headers={"User-Agent": UA, "Content-Type": "application/json"})
+    d = json.load(urllib.request.urlopen(req, timeout=120))
+    if d["status"] != "REQUEST_SUCCEEDED":
+        raise SystemExit(f"BLS API: {d['status']} {d.get('message')}")
+    return d["Results"]["series"]
+
+
+def r0(x):
+    return str(Decimal(str(x)).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def r1(x):
+    return str(Decimal(str(x)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
+def main():
+    with open(ROOT / "archive" / "aat1.csv", newline="") as f:
+        hist = list(csv.reader(f))
+    header, hist = hist[0], hist[1:]
+    first = int(hist[-1][0]) + 1
+    monthly = {}  # (name, year) -> {month: value}
+    ids = {v: k for k, v in SERIES.items()}
+    this_year = datetime.date.today().year
+    for start in range(first, this_year + 1, 10):  # v1 serves at most 10 years per request
+        for s in fetch(start, min(start + 9, this_year)):
+            for x in s["data"]:
+                if x["period"].startswith("M") and x["period"] != "M13" and x["value"] != "-":
+                    monthly.setdefault((ids[s["seriesID"]], int(x["year"])), {})[x["period"]] = float(x["value"])
+    rows = []
+    for y in range(first, this_year + 1):
+        if any("M12" not in monthly.get((n, y), {}) for n in SERIES):
+            continue
+        a = {n: sum(monthly[(n, y)].values()) / len(monthly[(n, y)]) for n in SERIES}
+        rows.append([str(y), r0(a["population"]), r0(a["labor_force"]), r1(100 * a["labor_force"] / a["population"]),
+                     r0(a["employed_total"]), r1(100 * a["employed_total"] / a["population"]), r0(a["agriculture"]),
+                     r0(a["employed_total"] - a["agriculture"]), r0(a["unemployed"]),
+                     r1(100 * a["unemployed"] / a["labor_force"]), r0(a["not_in_labor"]), "computed from BLS API monthly estimates"])
+    with open(ROOT / "data" / "aat1.csv", "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(header)
+        w.writerows(hist + rows)
+    print(f"{len(hist)} published years to {hist[-1][0]}; {len(rows)} computed from the BLS API" + (f" to {rows[-1][0]}" if rows else ""))
+
+
+if __name__ == "__main__":
+    main()

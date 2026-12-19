@@ -1,0 +1,35 @@
+# Refresh workflow for a living dataset (Commons dataset standard, rules 7 and 15).
+# Template: https://github.com/datasets/datapressr/blob/main/templates/commons-dataset/.github/workflows/update.yml
+# Fill in the build step; keep the gate between the build and the commit. The
+# gate (datasets/datapressr scripts/data-gate.mjs) fails the job, so nothing is
+# committed, when the new data is missing, empty, an error page, shrunk below
+# 80% of what is published, or has a different header. On green it commits to
+# main: no review branch and no issue for a person to approve. A frozen dataset
+# deletes this file.
+name: update
+on:
+  schedule:
+    - cron: "17 7 12 * *"   # monthly, 12th 07:17 UTC; a new year appears in January
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and build
+        run: python3 scripts/process.py
+      - uses: datasets/datapressr/.github/actions/data-gate@main
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/ datapackage.json; then echo "Data unchanged"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ datapackage.json
+          git commit -m "Update data"
+          git push
