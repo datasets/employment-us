@@ -5,7 +5,7 @@ archive/aat1.csv holds BLS's published table (to 2025, as captured from cpsaat01
 from the BLS public data API (v1, no key) as BLS computes them: each level is the mean of the year's monthly not-seasonally-adjusted
 estimates, in thousands, and each percentage is worked out from those mean levels. October 2025 has no
 estimate (the household survey was not run during the federal shutdown), so 2025 averages 11 months, as in
-BLS's own table. A year is included once its December estimate is out. Because the API's monthly estimates are
+BLS's own table. A year is included once its December estimate is out, and only with all its months. Because the API's monthly estimates are
 rounded to thousands, a computed level can differ from BLS's printed annual average by 1 thousand.
 
 Run: python3 scripts/process.py   (standard library only)
@@ -20,6 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 UA = "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)"
+# Months with no estimate at all; any other gap stops the build rather than averaging fewer months
+NO_SURVEY = {(2025, "M10")}  # federal government shutdown
 SERIES = {"population": "LNU00000000", "labor_force": "LNU01000000", "employed_total": "LNU02000000",
           "agriculture": "LNU02034560", "unemployed": "LNU03000000", "not_in_labor": "LNU05000000"}
 
@@ -58,6 +60,10 @@ def main():
     for y in range(first, this_year + 1):
         if any("M12" not in monthly.get((n, y), {}) for n in SERIES):
             continue
+        expected = {f"M{m:02d}" for m in range(1, 13)} - {p for (yy, p) in NO_SURVEY if yy == y}
+        for n in SERIES:
+            if set(monthly[(n, y)]) != expected:
+                raise SystemExit(f"{n} {y}: months {sorted(set(monthly[(n, y)]) ^ expected)} missing or unexpected")
         a = {n: sum(monthly[(n, y)].values()) / len(monthly[(n, y)]) for n in SERIES}
         rows.append([str(y), r0(a["population"]), r0(a["labor_force"]), r1(100 * a["labor_force"] / a["population"]),
                      r0(a["employed_total"]), r1(100 * a["employed_total"] / a["population"]), r0(a["agriculture"]),
