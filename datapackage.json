@@ -105,9 +105,9 @@
   ],
   "licenses": [
     {
-      "name": "odc-pddl",
-      "title": "Open Data Commons Public Domain Dedication and Licence (PDDL)",
-      "path": "http://opendatacommons.org/licenses/pddl/"
+      "name": "US-PD",
+      "path": "https://www.usa.gov/government-works",
+      "title": "Public domain: a work of the US federal government"
     }
   ],
   "contributors": [
@@ -221,7 +221,7 @@
   "collection": "economic-data",
   "upkeep": {
     "mode": "living",
-    "refresh": "yearly, checked monthly",
+    "refresh": "annual",
     "workflow": ".github/workflows/update.yml"
   },
   "status": "monitored"

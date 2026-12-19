@@ -2,7 +2,13 @@
 
 US unemployment peaked near 10% in the early 1980s and again in 2010, after falling to about 1% during the Second World War; in 2025 it averaged 4.3%. The data gives yearly figures since 1941 for the US population, labour force, employment and unemployment, from the Bureau of Labor Statistics. Official title: *Employment status of the civilian noninstitutional population, 1940 to date*.
 
-Updated each year: a GitHub Actions job checks the BLS public data API every month and adds a year once its December figures are out (2026 in January 2027). Years from 2026 on are computed from the monthly estimates as BLS computes its annual averages, so a level can differ from BLS's printed table by 1 thousand; earlier years are BLS's published table.
+Updated annually: a GitHub Actions job checks the BLS public data API every month and adds a year once its December figures are out (2026 in January 2027). Years from 2026 on are computed from the monthly estimates as BLS computes its annual averages, so a level can differ from BLS's printed table by 1 thousand; earlier years are BLS's published table.
+
+## What stands out
+
+- **Unemployment has twice come close to 10% since the war**: 9.7% in 1982 and 9.6% in 2010. Its low was 1.2% in 1944.
+- **The pandemic more than doubled it in a year**, from 3.7% in 2019 to 8.1% in 2020; by 2022 it was back to 3.6%.
+- **Fewer Americans are in the labour force than in 2000.** Participation peaked at 67.1% that year and was 62.4% in 2025.
 
 ## Data
 
@@ -13,8 +19,6 @@ US Employment and Unemployment rates since 1940 From the [USA Bureau of Labor St
 [faq]: https://www.bls.gov/
 
 
-## License
+## Source and licence
 
-As US Federal Government data can assume Public Domain. Maintainer licenses any
-additional rights from processing and structuring under Public Domain
-Dedication and License.
+US Bureau of Labor Statistics, Current Population Survey: [Employment status of the civilian noninstitutional population, 1940 to date](https://www.bls.gov/cps/cpsaat01.htm) (table A-1), and for years after 2025 the [BLS public data API](https://www.bls.gov/developers/). A work of the US federal government, in the public domain in the US, and so is this package. Please credit the Bureau of Labor Statistics.
