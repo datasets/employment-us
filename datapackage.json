@@ -1,7 +1,7 @@
 {
   "name": "employment-us",
   "title": "US employment and unemployment since 1941",
-  "description": "US unemployment peaked near 10% in the early 1980s and again in 2010, after falling to about 1% during the Second World War; in 2025 it averaged 4.3%. The data gives yearly figures since 1941 for the US population, labour force, employment and unemployment, from the Bureau of Labor Statistics.",
+  "description": "US unemployment averaged close to 10% a year in the early 1980s and again in 2010, after falling to about 1% during the Second World War; in 2025 it averaged 4.3%. The data gives yearly figures since 1941 for the US population, labour force, employment and unemployment, from the Bureau of Labor Statistics.",
   "sources": [
     {
       "title": "country-us gov employment economics statistics",
@@ -124,7 +124,7 @@
   "views": [
     {
       "name": "unemployment-rate",
-      "title": "US unemployment has twice neared 10% since the war, in 1982 and 2010",
+      "title": "US unemployment, averaged over the year, has twice neared 10% since the war",
       "resourceName": "aat1",
       "specType": "plot",
       "spec": {
