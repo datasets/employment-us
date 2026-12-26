@@ -12,6 +12,8 @@ Updated annually: a GitHub Actions job checks the BLS public data API every mont
 
 ## Data
 
+**1947 appears twice.** Up to 1947 the figures cover people aged 14 and over; the second 1947 row and every later year cover those aged 16 and over, so levels before and after are not strictly comparable.
+
 Numbers are in thousands. 2025 averages 11 months: there was no household survey in October 2025, during the federal government shutdown.
 
 US Employment and Unemployment rates since 1940 From the [USA Bureau of Labor Statistics Employment Related Data][faq]
