@@ -6,7 +6,7 @@ Updated annually: a GitHub Actions job checks the BLS public data API every mont
 
 ## What stands out
 
-- **Unemployment has twice come close to 10% since the war**: 9.7% in 1982 and 9.6% in 2010. Its low was 1.2% in 1944.
+- **Averaged over a year, unemployment has twice come close to 10% since the war**: 9.7% in 1982 and 9.6% in 2010. Single months went higher: 10.8% in late 1982 and 14.8% in April 2020. Its low was 1.2% in 1944.
 - **The pandemic more than doubled it in a year**, from 3.7% in 2019 to 8.1% in 2020; by 2022 it was back to 3.6%.
 - **Fewer Americans are in the labour force than in 2000.** Participation peaked at 67.1% that year and was 62.4% in 2025.
 
