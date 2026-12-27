@@ -212,7 +212,7 @@
             "text": "label",
             "fontSize": 11,
             "textAnchor": "end",
-            "dy": -12
+            "dy": 46
           }
         ]
       }
