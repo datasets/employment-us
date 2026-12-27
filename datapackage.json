@@ -1,7 +1,7 @@
 {
   "name": "employment-us",
   "title": "US employment and unemployment since 1941",
-  "description": "US unemployment averaged close to 10% a year in the early 1980s and again in 2010, after falling to about 1% during the Second World War; in 2025 it averaged 4.3%. The data gives yearly figures since 1941 for the US population, labour force, employment and unemployment, from the Bureau of Labor Statistics.",
+  "description": "Only 1 American worker in 80 was unemployed in 1944, down from 1 in 10 three years earlier. In 2025 the rate averaged 4.3%. The data gives yearly figures since 1941 for the US population, labour force, employment and unemployment, from the Bureau of Labor Statistics.",
   "sources": [
     {
       "title": "country-us gov employment economics statistics",
